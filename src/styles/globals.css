@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Surface & Canvas Tokens (Light Default — Clean Enterprise Neutral) */
+    --bg-canvas: 210 20% 98%;
+    --bg-surface: 0 0% 100%;
+    --bg-subtle: 220 14% 96%;
+    --bg-elevated: 0 0% 100%;
+
+    /* Semantic Shadcn Compatibility Tokens */
+    --background: var(--bg-canvas);
+    --foreground: 240 10% 8%;
+    --card: var(--bg-surface);
+    --card-foreground: 240 10% 8%;
+    --popover: var(--bg-elevated);
+    --popover-foreground: 240 10% 8%;
+
+    /* Primary Neutral Enterprise Accent (Slate/Zinc Ink) */
+    --primary: 240 6% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 220 14% 95%;
+    --secondary-foreground: 240 6% 12%;
+    --muted: 220 14% 95%;
+    --muted-foreground: 240 5% 43%;
+    --accent: 220 14% 94%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Borders, Inputs & Focus Rings */
+    --border: 220 13% 90%;
+    --input: 220 13% 88%;
+    --ring: 240 6% 24%;
+
+    /* Spacing & Radius System */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 0.75rem;
+    --space-lg: 1rem;
+    --space-xl: 1.5rem;
+    --space-2xl: 2rem;
+    --radius: 0.625rem;
+
+    /* Elevation */
+    --shadow-card: 0 1px 2px 0 rgba(9, 9, 11, 0.04), 0 1px 1px -1px rgba(9, 9, 11, 0.03);
+    --shadow-elevated: 0 10px 25px -5px rgba(9, 9, 11, 0.08), 0 4px 10px -4px rgba(9, 9, 11, 0.04);
+
+    /* Brand Identity Accent Tokens (Used strictly for brand pills/dots) */
+    --brand-tbh: 330 81% 50%;
+    --brand-bawaal: 25 95% 48%;
+    --brand-crave: 347 77% 50%;
+  }
+
+  .dark {
+    /* Deep Charcoal Enterprise Dark Theme */
+    --bg-canvas: 225 14% 7%;
+    --bg-surface: 225 13% 10%;
+    --bg-subtle: 225 12% 13%;
+    --bg-elevated: 225 13% 13%;
+
+    --background: var(--bg-canvas);
+    --foreground: 210 20% 96%;
+    --card: var(--bg-surface);
+    --card-foreground: 210 20% 96%;
+    --popover: var(--bg-elevated);
+    --popover-foreground: 210 20% 96%;
+
+    --primary: 0 0% 96%;
+    --primary-foreground: 240 6% 10%;
+    --secondary: 225 11% 16%;
+    --secondary-foreground: 210 20% 94%;
+    --muted: 225 11% 16%;
+    --muted-foreground: 220 9% 64%;
+    --accent: 225 11% 18%;
+    --accent-foreground: 210 20% 96%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 225 11% 19%;
+    --input: 225 11% 22%;
+    --ring: 210 20% 80%;
+
+    --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+    --shadow-elevated: 0 14px 30px -6px rgba(0, 0, 0, 0.55);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-size: 16px;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/15;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+}
+
+@layer utilities {
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+  .shadow-elevated {
+    box-shadow: var(--shadow-elevated);
+  }
+  .type-display {
+    @apply text-3xl font-bold tracking-tight;
+  }
+  .type-h1 {
+    @apply text-2xl font-bold tracking-tight;
+  }
+  .type-h2 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+  .type-h3 {
+    @apply text-[15px] font-semibold;
+  }
+  .type-body {
+    @apply text-sm leading-relaxed;
+  }
+  .type-caption {
+    @apply text-xs font-medium text-muted-foreground;
+  }
+  .type-overline {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-muted-foreground;
+  }
+}

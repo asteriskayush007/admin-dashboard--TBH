@@ -1,0 +1,303 @@
+import type { MockOutletOrder } from '@/types/orders';
+
+/**
+ * CLEARLY MARKED MOCK ORDERS DATA
+ * Synthetic preview orders scoped to mock outlet IDs.
+ * No real customer PII, order processing, or payment settlement exists.
+ */
+export const MOCK_OUTLET_ORDERS: MockOutletOrder[] = [
+  // TBH Outlet A (MOCK-OUTLET-TBH-01)
+  {
+    id: 'MOCK-ORD-1041',
+    outletId: 'MOCK-OUTLET-TBH-01',
+    brandId: 'tbh',
+    customerLabel: 'Preview Patron #1041',
+    customerContactMask: '+91-98***-*0141',
+    items: [
+      { sku: 'MOCK-ITEM-PANEER-TIKKA', name: 'Paneer Tikka', quantity: 2, unitPrice: 240 },
+      { sku: 'MOCK-ITEM-DUM-BIRYANI', name: 'Royal Dum Biryani (Sample)', quantity: 1, unitPrice: 320 },
+    ],
+    totalAmount: 800,
+    paymentStatus: 'paid',
+    orderStatus: 'pending',
+    orderDate: '2026-12-12T13:18:00+05:30',
+    timeline: [
+      {
+        status: 'pending',
+        timestamp: '2026-12-12T13:18:00+05:30',
+        actor: 'Mock Order Intake',
+        note: 'Awaiting outlet acknowledgement.',
+      },
+    ],
+    isMockData: true,
+  },
+  {
+    id: 'MOCK-ORD-1040',
+    outletId: 'MOCK-OUTLET-TBH-01',
+    brandId: 'tbh',
+    customerLabel: 'Preview Patron #1040',
+    customerContactMask: '+91-98***-*0140',
+    items: [
+      { sku: 'MOCK-ITEM-GALOUTI-PLATE', name: 'Galouti Platter (Sample)', quantity: 1, unitPrice: 290 },
+      { sku: 'MOCK-ITEM-ULTE-TAWA', name: 'Tawa Paratha (Sample)', quantity: 2, unitPrice: 55 },
+    ],
+    totalAmount: 400,
+    paymentStatus: 'paid',
+    orderStatus: 'preparing',
+    orderDate: '2026-12-12T13:02:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T13:02:00+05:30', actor: 'Mock Intake' },
+      { status: 'confirmed', timestamp: '2026-12-12T13:04:00+05:30', actor: 'Shift Lead (Mock)' },
+      { status: 'preparing', timestamp: '2026-12-12T13:07:00+05:30', actor: 'Kitchen Station 2', note: 'Slow-dum finish queued.' },
+    ],
+    isMockData: true,
+  },
+  {
+    id: 'MOCK-ORD-1039',
+    outletId: 'MOCK-OUTLET-TBH-01',
+    brandId: 'tbh',
+    customerLabel: 'Preview Patron #1039',
+    customerContactMask: '+91-97***-*0139',
+    items: [
+      { sku: 'MOCK-ITEM-DUM-BIRYANI', name: 'Royal Dum Biryani (Sample)', quantity: 2, unitPrice: 320 },
+    ],
+    totalAmount: 640,
+    paymentStatus: 'paid',
+    orderStatus: 'ready',
+    orderDate: '2026-12-12T12:48:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T12:48:00+05:30', actor: 'Mock Intake' },
+      { status: 'confirmed', timestamp: '2026-12-12T12:50:00+05:30', actor: 'Shift Lead (Mock)' },
+      { status: 'preparing', timestamp: '2026-12-12T12:53:00+05:30', actor: 'Kitchen Station 1' },
+      { status: 'ready', timestamp: '2026-12-12T13:10:00+05:30', actor: 'Pass Counter', note: 'Packed for dispatch.' },
+    ],
+    isMockData: true,
+  },
+  {
+    id: 'MOCK-ORD-1038',
+    outletId: 'MOCK-OUTLET-TBH-01',
+    brandId: 'tbh',
+    customerLabel: 'Preview Patron #1038',
+    customerContactMask: '+91-96***-*0138',
+    items: [
+      { sku: 'MOCK-ITEM-PANEER-TIKKA', name: 'Paneer Tikka', quantity: 1, unitPrice: 240 },
+      { sku: 'MOCK-ITEM-SHAHI-TUKDA', name: 'Shahi Tukda (Sample)', quantity: 2, unitPrice: 140 },
+    ],
+    totalAmount: 520,
+    paymentStatus: 'paid',
+    orderStatus: 'out_for_delivery',
+    orderDate: '2026-12-12T12:25:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T12:25:00+05:30', actor: 'Mock Intake' },
+      { status: 'confirmed', timestamp: '2026-12-12T12:26:00+05:30', actor: 'Shift Lead (Mock)' },
+      { status: 'preparing', timestamp: '2026-12-12T12:29:00+05:30', actor: 'Kitchen Station 2' },
+      { status: 'ready', timestamp: '2026-12-12T12:45:00+05:30', actor: 'Pass Counter' },
+      { status: 'out_for_delivery', timestamp: '2026-12-12T12:49:00+05:30', actor: 'Dispatch Preview #4' },
+    ],
+    isMockData: true,
+  },
+  {
+    id: 'MOCK-ORD-1037',
+    outletId: 'MOCK-OUTLET-TBH-01',
+    brandId: 'tbh',
+    customerLabel: 'Preview Patron #1037',
+    customerContactMask: '+91-95***-*0137',
+    items: [
+      { sku: 'MOCK-ITEM-DUM-BIRYANI', name: 'Royal Dum Biryani (Sample)', quantity: 3, unitPrice: 320 },
+    ],
+    totalAmount: 960,
+    paymentStatus: 'paid',
+    orderStatus: 'delivered',
+    orderDate: '2026-12-12T11:40:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T11:40:00+05:30', actor: 'Mock Intake' },
+      { status: 'confirmed', timestamp: '2026-12-12T11:41:00+05:30', actor: 'Shift Lead (Mock)' },
+      { status: 'preparing', timestamp: '2026-12-12T11:44:00+05:30', actor: 'Kitchen Station 1' },
+      { status: 'ready', timestamp: '2026-12-12T12:01:00+05:30', actor: 'Pass Counter' },
+      { status: 'out_for_delivery', timestamp: '2026-12-12T12:05:00+05:30', actor: 'Dispatch Preview #2' },
+      { status: 'delivered', timestamp: '2026-12-12T12:22:00+05:30', actor: 'Dispatch Preview #2' },
+    ],
+    isMockData: true,
+  },
+  {
+    id: 'MOCK-ORD-1036',
+    outletId: 'MOCK-OUTLET-TBH-01',
+    brandId: 'tbh',
+    customerLabel: 'Preview Patron #1036',
+    customerContactMask: '+91-94***-*0136',
+    items: [
+      { sku: 'MOCK-ITEM-GALOUTI-PLATE', name: 'Galouti Platter (Sample)', quantity: 1, unitPrice: 290 },
+    ],
+    totalAmount: 290,
+    paymentStatus: 'refunded',
+    orderStatus: 'cancelled',
+    orderDate: '2026-12-12T11:12:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T11:12:00+05:30', actor: 'Mock Intake' },
+      { status: 'cancelled', timestamp: '2026-12-12T11:15:00+05:30', actor: 'Customer Request (Mock)', note: 'Mock refund state displayed.' },
+    ],
+    isMockData: true,
+  },
+
+  // TBH Outlet B (MOCK-OUTLET-TBH-02)
+  {
+    id: 'MOCK-ORD-2015',
+    outletId: 'MOCK-OUTLET-TBH-02',
+    brandId: 'tbh',
+    customerLabel: 'Preview Patron #2015',
+    customerContactMask: '+91-91***-*0215',
+    items: [
+      { sku: 'MOCK-ITEM-PANEER-TIKKA', name: 'Paneer Tikka', quantity: 1, unitPrice: 240 },
+      { sku: 'MOCK-ITEM-DUM-BIRYANI', name: 'Royal Dum Biryani (Sample)', quantity: 1, unitPrice: 320 },
+    ],
+    totalAmount: 560,
+    paymentStatus: 'paid',
+    orderStatus: 'confirmed',
+    orderDate: '2026-12-12T13:11:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T13:11:00+05:30', actor: 'Mock Intake' },
+      { status: 'confirmed', timestamp: '2026-12-12T13:13:00+05:30', actor: 'Outlet B Lead' },
+    ],
+    isMockData: true,
+  },
+  {
+    id: 'MOCK-ORD-2014',
+    outletId: 'MOCK-OUTLET-TBH-02',
+    brandId: 'tbh',
+    customerLabel: 'Preview Patron #2014',
+    customerContactMask: '+91-91***-*0214',
+    items: [
+      { sku: 'MOCK-ITEM-DUM-BIRYANI', name: 'Royal Dum Biryani (Sample)', quantity: 2, unitPrice: 320 },
+    ],
+    totalAmount: 640,
+    paymentStatus: 'paid',
+    orderStatus: 'delivered',
+    orderDate: '2026-12-12T12:08:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T12:08:00+05:30', actor: 'Mock Intake' },
+      { status: 'delivered', timestamp: '2026-12-12T12:41:00+05:30', actor: 'Dispatch Preview #8' },
+    ],
+    isMockData: true,
+  },
+
+  // The Bawaal Food (MOCK-OUTLET-BWL-01 & BWL-02)
+  {
+    id: 'MOCK-ORD-3081',
+    outletId: 'MOCK-OUTLET-BWL-01',
+    brandId: 'bawaal',
+    customerLabel: 'Preview Patron #3081',
+    customerContactMask: '+91-92***-*0381',
+    items: [
+      { sku: 'MOCK-ITEM-PANEER-TIKKA', name: 'Paneer Tikka', quantity: 2, unitPrice: 230 },
+      { sku: 'MOCK-ITEM-DESI-THALI', name: 'Desi Masala Bowl (Sample)', quantity: 1, unitPrice: 260 },
+    ],
+    totalAmount: 720,
+    paymentStatus: 'paid',
+    orderStatus: 'preparing',
+    orderDate: '2026-12-12T13:09:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T13:09:00+05:30', actor: 'Mock Intake' },
+      { status: 'confirmed', timestamp: '2026-12-12T13:10:00+05:30', actor: 'Wok Lead' },
+      { status: 'preparing', timestamp: '2026-12-12T13:12:00+05:30', actor: 'Station B' },
+    ],
+    isMockData: true,
+  },
+  {
+    id: 'MOCK-ORD-3080',
+    outletId: 'MOCK-OUTLET-BWL-01',
+    brandId: 'bawaal',
+    customerLabel: 'Preview Patron #3080',
+    customerContactMask: '+91-92***-*0380',
+    items: [
+      { sku: 'MOCK-ITEM-CHILLI-BOX', name: 'Desi Chilli Box (Sample)', quantity: 2, unitPrice: 210 },
+    ],
+    totalAmount: 420,
+    paymentStatus: 'pending',
+    orderStatus: 'pending',
+    orderDate: '2026-12-12T13:19:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T13:19:00+05:30', actor: 'Mock Intake (COD Preview)' },
+    ],
+    isMockData: true,
+  },
+  {
+    id: 'MOCK-ORD-3079',
+    outletId: 'MOCK-OUTLET-BWL-01',
+    brandId: 'bawaal',
+    customerLabel: 'Preview Patron #3079',
+    customerContactMask: '+91-92***-*0379',
+    items: [
+      { sku: 'MOCK-ITEM-DESI-THALI', name: 'Desi Masala Bowl (Sample)', quantity: 2, unitPrice: 260 },
+    ],
+    totalAmount: 520,
+    paymentStatus: 'paid',
+    orderStatus: 'delivered',
+    orderDate: '2026-12-12T11:55:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T11:55:00+05:30', actor: 'Mock Intake' },
+      { status: 'delivered', timestamp: '2026-12-12T12:24:00+05:30', actor: 'Dispatch Preview #5' },
+    ],
+    isMockData: true,
+  },
+
+  // Crave It (MOCK-OUTLET-CRV-01)
+  {
+    id: 'MOCK-ORD-4051',
+    outletId: 'MOCK-OUTLET-CRV-01',
+    brandId: 'crave-it',
+    customerLabel: 'Preview Patron #4051',
+    customerContactMask: '+91-93***-*0451',
+    items: [
+      { sku: 'MOCK-ITEM-PANEER-TIKKA', name: 'Paneer Tikka', quantity: 1, unitPrice: 250 },
+      { sku: 'MOCK-ITEM-SPICY-WRAP', name: 'Crave Spicy Wrap (Sample)', quantity: 2, unitPrice: 190 },
+    ],
+    totalAmount: 630,
+    paymentStatus: 'paid',
+    orderStatus: 'preparing',
+    orderDate: '2026-12-12T13:14:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T13:14:00+05:30', actor: 'Mock Intake' },
+      { status: 'confirmed', timestamp: '2026-12-12T13:15:00+05:30', actor: 'Hub Coordinator' },
+      { status: 'preparing', timestamp: '2026-12-12T13:17:00+05:30', actor: 'Grill Line' },
+    ],
+    isMockData: true,
+  },
+  {
+    id: 'MOCK-ORD-4050',
+    outletId: 'MOCK-OUTLET-CRV-01',
+    brandId: 'crave-it',
+    customerLabel: 'Preview Patron #4050',
+    customerContactMask: '+91-93***-*0450',
+    items: [
+      { sku: 'MOCK-ITEM-LOADED-FRIES', name: 'Loaded Peri Fries (Sample)', quantity: 2, unitPrice: 165 },
+    ],
+    totalAmount: 330,
+    paymentStatus: 'paid',
+    orderStatus: 'delivered',
+    orderDate: '2026-12-12T12:10:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T12:10:00+05:30', actor: 'Mock Intake' },
+      { status: 'delivered', timestamp: '2026-12-12T12:34:00+05:30', actor: 'Dispatch Preview #9' },
+    ],
+    isMockData: true,
+  },
+  {
+    id: 'MOCK-ORD-4049',
+    outletId: 'MOCK-OUTLET-CRV-01',
+    brandId: 'crave-it',
+    customerLabel: 'Preview Patron #4049',
+    customerContactMask: '+91-93***-*0449',
+    items: [
+      { sku: 'MOCK-ITEM-SPICY-WRAP', name: 'Crave Spicy Wrap (Sample)', quantity: 1, unitPrice: 190 },
+    ],
+    totalAmount: 190,
+    paymentStatus: 'failed',
+    orderStatus: 'cancelled',
+    orderDate: '2026-12-12T11:30:00+05:30',
+    timeline: [
+      { status: 'pending', timestamp: '2026-12-12T11:30:00+05:30', actor: 'Mock Intake' },
+      { status: 'cancelled', timestamp: '2026-12-12T11:31:00+05:30', actor: 'Mock Payment Timeout' },
+    ],
+    isMockData: true,
+  },
+];
