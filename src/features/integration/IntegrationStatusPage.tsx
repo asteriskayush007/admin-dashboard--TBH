@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Database,
+  MessageSquare,
   RefreshCw,
   Server,
   Shield,
@@ -22,7 +23,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { getCentralApiUrl, isCentralApiConfigured } from '@/lib/apiClient';
+import { Select } from '@/components/ui/select';
+import { apiClient, getCentralApiUrl, isCentralApiConfigured } from '@/lib/apiClient';
+import { hasPermissions } from '@/lib/permissions';
 import { getSupabaseConfig, isSupabaseConfigured } from '@/lib/supabaseClient';
 import { getStoredSupabaseAccessToken } from '@/services/auth/supabaseAuthAdapter';
 import { useAuthStore } from '@/stores/authStore';
@@ -60,6 +63,46 @@ interface BrandStatusItem {
   error: string | null;
 }
 
+interface TwilioTestResult {
+  testedAt: string;
+  mode: 'dry_run';
+  success: boolean;
+  brandSlug: BrandId;
+  brandName: string;
+  event: string;
+  senderMode: 'messaging_service' | 'from_number' | 'missing';
+  previewMessage: string;
+  error: string | null;
+  testedBy: string | null;
+}
+
+interface TwilioMessagingStatus {
+  provider: 'twilio';
+  configured: boolean;
+  connectionStatus: 'configured' | 'error';
+  credentialsConfigured: boolean;
+  authMode: 'api_key' | 'auth_token' | 'missing';
+  accountSidMasked: string | null;
+  apiKeyMasked: string | null;
+  senderConfigured: boolean;
+  senderMode: 'messaging_service' | 'from_number' | 'missing';
+  messagingServiceSidConfigured: boolean;
+  messagingServiceSidMasked: string | null;
+  fromNumberConfigured: boolean;
+  fromNumberMasked: string | null;
+  supportedEvents: string[];
+  lastTestResult: TwilioTestResult | null;
+  lastSentSummary: {
+    sid: string | null;
+    status: string;
+    brandSlug: string | null;
+    senderMode: string;
+    toMasked: string | null;
+    sentAt: string;
+  } | null;
+  error: string | null;
+}
+
 interface IntegrationSummaryPayload {
   timestamp: string;
   backend: {
@@ -71,6 +114,7 @@ interface IntegrationSummaryPayload {
   database: DatabaseHealthResponse;
   brands: BrandStatusItem[];
   globalOffersCount: number;
+  messaging?: TwilioMessagingStatus | null;
 }
 
 interface LiveProbeItem {
@@ -111,8 +155,16 @@ export function IntegrationStatusPage() {
   const [apiError, setApiError] = useState<string | null>(null);
   const [dbHealth, setDbHealth] = useState<DatabaseHealthResponse | null>(null);
   const [integrationData, setIntegrationData] = useState<IntegrationSummaryPayload | null>(null);
+  const [twilioStatus, setTwilioStatus] = useState<TwilioMessagingStatus | null>(null);
+  const [twilioTestBrand, setTwilioTestBrand] = useState<BrandId>('tbh');
+  const [twilioTestEvent, setTwilioTestEvent] = useState<string>('order_placed');
+  const [twilioTesting, setTwilioTesting] = useState(false);
+  const [twilioTestError, setTwilioTestError] = useState<string | null>(null);
   const [probeResults, setProbeResults] = useState<LiveProbeItem[]>([]);
   const [probing, setProbing] = useState(false);
+
+  const canRunTwilioDiagnostic =
+    centralConfigured && Boolean(accessToken) && hasPermissions(user, ['settings:manage']);
 
   const runHealthChecks = useCallback(async () => {
     setLoading(true);
@@ -162,13 +214,16 @@ export function IntegrationStatusPage() {
       } | null;
       if (summaryRes.ok && summaryJson?.data) {
         setIntegrationData(summaryJson.data);
+        setTwilioStatus(summaryJson.data.messaging ?? null);
       } else {
         setIntegrationData(null);
+        setTwilioStatus(null);
       }
     } catch (err) {
       setApiHealth(null);
       setDbHealth(null);
       setIntegrationData(null);
+      setTwilioStatus(null);
       setApiError(
         err instanceof Error
           ? `Central API unreachable (${err.message}). Verify backend port & CORS.`
@@ -248,6 +303,30 @@ export function IntegrationStatusPage() {
 
     setProbeResults(results);
     setProbing(false);
+  };
+
+  const runTwilioDryRunDiagnostic = async () => {
+    if (!canRunTwilioDiagnostic) return;
+    setTwilioTesting(true);
+    setTwilioTestError(null);
+    try {
+      const payload = await apiClient.post<{
+        testResult: TwilioTestResult;
+        status: TwilioMessagingStatus;
+      }>('/api/v1/notifications/twilio/test', {
+        brandSlug: twilioTestBrand,
+        event: twilioTestEvent,
+      });
+      if (payload?.status) {
+        setTwilioStatus(payload.status);
+      }
+    } catch (err) {
+      setTwilioTestError(
+        err instanceof Error ? err.message : 'Failed to run Twilio diagnostic check.'
+      );
+    } finally {
+      setTwilioTesting(false);
+    }
   };
 
   useEffect(() => {
@@ -460,6 +539,177 @@ export function IntegrationStatusPage() {
                 </div>
               </div>
             ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Twilio Programmable Messaging Status */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <MessageSquare className="h-4 w-4 text-muted-foreground" />
+                Twilio Programmable Messaging
+              </CardTitle>
+              <CardDescription>
+                Server-side SMS & order lifecycle notifications configured in central Express environment variables (secrets never exposed to client).
+              </CardDescription>
+            </div>
+            <Badge
+              variant={
+                twilioStatus?.configured
+                  ? 'success'
+                  : twilioStatus
+                  ? 'destructive'
+                  : 'warning'
+              }
+              dot
+            >
+              {twilioStatus?.configured
+                ? 'Configured · Ready'
+                : twilioStatus
+                ? 'Action Required'
+                : 'Awaiting Backend'}
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-4">
+            <div className="rounded-lg border border-border bg-subtle/40 p-3 text-xs space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Connection Status
+              </p>
+              <p className="font-semibold text-foreground">
+                {twilioStatus?.credentialsConfigured
+                  ? `Authenticated (${twilioStatus.authMode === 'api_key' ? 'API Key' : 'Auth Token'})`
+                  : 'Missing Credentials'}
+              </p>
+              <p className="font-mono text-[11px] text-muted-foreground">
+                SID: {twilioStatus?.accountSidMasked ?? 'Not set'}
+              </p>
+              {twilioStatus?.apiKeyMasked && (
+                <p className="font-mono text-[11px] text-muted-foreground">
+                  Key: {twilioStatus.apiKeyMasked}
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-lg border border-border bg-subtle/40 p-3 text-xs space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Sender Configuration
+              </p>
+              <p className="font-semibold text-foreground">
+                {twilioStatus?.senderMode === 'messaging_service'
+                  ? 'Messaging Service Active'
+                  : twilioStatus?.senderMode === 'from_number'
+                  ? 'Direct From Number'
+                  : 'Sender Not Configured'}
+              </p>
+              <p className="font-mono text-[11px] text-muted-foreground">
+                From: {twilioStatus?.fromNumberMasked ?? 'Not configured'}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-border bg-subtle/40 p-3 text-xs space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Messaging Service SID
+              </p>
+              <p className="font-semibold text-foreground">
+                {twilioStatus?.messagingServiceSidConfigured
+                  ? 'Configured'
+                  : 'Not Configured'}
+              </p>
+              <p className="font-mono text-[11px] text-muted-foreground">
+                {twilioStatus?.messagingServiceSidMasked ?? 'Fallback to From Number'}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-border bg-subtle/40 p-3 text-xs space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Last Test Result
+              </p>
+              {twilioStatus?.lastTestResult ? (
+                <>
+                  <div className="flex items-center gap-1.5">
+                    <Badge
+                      variant={twilioStatus.lastTestResult.success ? 'success' : 'destructive'}
+                      dot
+                    >
+                      {twilioStatus.lastTestResult.success ? 'PASS (Dry Run)' : 'FAIL'}
+                    </Badge>
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      {twilioStatus.lastTestResult.brandSlug}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    {new Date(twilioStatus.lastTestResult.testedAt).toLocaleString('en-IN')}
+                  </p>
+                </>
+              ) : (
+                <p className="text-muted-foreground">No diagnostic run yet</p>
+              )}
+            </div>
+          </div>
+
+          {(twilioStatus?.error || twilioTestError) && (
+            <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive">
+              {twilioTestError || twilioStatus?.error}
+            </div>
+          )}
+
+          {twilioStatus?.lastTestResult?.previewMessage && (
+            <div className="rounded-lg border border-border bg-card p-3 text-xs">
+              <p className="font-semibold text-foreground">
+                Formatted Preview ({twilioStatus.lastTestResult.brandName} ·{' '}
+                <span className="font-mono">{twilioStatus.lastTestResult.event}</span>):
+              </p>
+              <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                {twilioStatus.lastTestResult.previewMessage}
+              </p>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <Select
+                aria-label="Diagnostic brand"
+                value={twilioTestBrand}
+                onChange={(e) => setTwilioTestBrand(e.target.value as BrandId)}
+                className="h-8 w-44 text-xs"
+              >
+                <option value="tbh">TBH — The Biryani Heritage</option>
+                <option value="bawaal">The Bawaal Food</option>
+                <option value="crave-it">Crave It</option>
+              </Select>
+              <Select
+                aria-label="Diagnostic order event"
+                value={twilioTestEvent}
+                onChange={(e) => setTwilioTestEvent(e.target.value)}
+                className="h-8 w-44 text-xs"
+              >
+                <option value="order_placed">order_placed</option>
+                <option value="order_confirmed">order_confirmed</option>
+                <option value="order_preparing">order_preparing</option>
+                <option value="order_ready">order_ready</option>
+                <option value="order_dispatched">order_dispatched</option>
+                <option value="order_delivered">order_delivered</option>
+                <option value="order_cancelled">order_cancelled</option>
+              </Select>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              loading={twilioTesting}
+              disabled={!canRunTwilioDiagnostic}
+              onClick={() => void runTwilioDryRunDiagnostic()}
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              {canRunTwilioDiagnostic
+                ? 'Run Safe Dry-Run Check'
+                : 'Sign in (Live JWT) to Run Check'}
+            </Button>
           </div>
         </CardContent>
       </Card>

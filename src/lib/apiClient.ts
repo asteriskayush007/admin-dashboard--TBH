@@ -7,8 +7,17 @@ import {
 import { getStoredSupabaseAccessToken } from '@/services/auth/supabaseAuthAdapter';
 import type { BrandId } from '@/types/brand';
 
+const CENTRAL_PROD_BACKEND_URL = 'https://biryani-heritage-takeaway-website.onrender.com';
+const configuredCentralUrl = (
+  (import.meta.env.VITE_CENTRAL_API_URL as string | undefined) ||
+  (import.meta.env.VITE_BACKEND_URL as string | undefined) ||
+  ''
+)
+  .trim()
+  .replace(/\/+$/, '');
+
 const CENTRAL_API_URL =
-  (import.meta.env.VITE_CENTRAL_API_URL as string | undefined)?.replace(/\/+$/, '') || '';
+  configuredCentralUrl || (import.meta.env.PROD ? CENTRAL_PROD_BACKEND_URL : '');
 
 export function isCentralApiConfigured(): boolean {
   return Boolean(CENTRAL_API_URL);

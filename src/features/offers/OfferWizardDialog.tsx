@@ -195,19 +195,44 @@ export function OfferWizardDialog({
     setDraft(initialOffer ? offerToDraft(initialOffer) : createEmptyOfferDraft());
   }, [open, initialOffer]);
 
-  const allOutlets: WizardOutletOption[] = React.useMemo(
-    () =>
-      isLiveBackend
-        ? liveOutlets
-        : MOCK_WORKSPACE_OUTLETS.map((o) => ({
-            id: o.id,
-            code: o.id,
-            name: o.name,
-            brandId: o.brandId,
-            city: o.city,
-          })),
-    [isLiveBackend, liveOutlets]
-  );
+  const allOutlets: WizardOutletOption[] = React.useMemo(() => {
+    const raw: WizardOutletOption[] = isLiveBackend
+      ? liveOutlets
+      : MOCK_WORKSPACE_OUTLETS.map((o) => ({
+          id: o.id,
+          code: o.id,
+          name: o.name,
+          brandId: o.brandId,
+          city: o.city,
+        }));
+
+    // Enforce one primary outlet per brand (matching primary code order where present).
+    const preferredOrder: Record<BrandId, string[]> = {
+      tbh: ['TBH-LCKO-01'],
+      bawaal: ['BWL-LCKO-01'],
+      'crave-it': ['CRV-LCKO-01', 'CRV-MAIN-01', 'CRV-PRIMARY-01', 'CRV-NAWABI-DASTARKHWAN'],
+    };
+    const byBrand = new Map<BrandId, WizardOutletOption[]>();
+    for (const entry of raw) {
+      const list = byBrand.get(entry.brandId) ?? [];
+      list.push(entry);
+      byBrand.set(entry.brandId, list);
+    }
+
+    const primaries: WizardOutletOption[] = [];
+    for (const [brandId, candidates] of byBrand.entries()) {
+      const codes = preferredOrder[brandId] ?? [];
+      let chosen: WizardOutletOption | undefined;
+      for (const code of codes) {
+        chosen = candidates.find(
+          (c) => c.code.toUpperCase() === code.toUpperCase()
+        );
+        if (chosen) break;
+      }
+      primaries.push(chosen ?? candidates[0]!);
+    }
+    return primaries;
+  }, [isLiveBackend, liveOutlets]);
 
   const allProducts: WizardProductOption[] = React.useMemo(
     () =>
@@ -611,165 +636,70 @@ export function OfferWizardDialog({
 
           {step === 3 && (
             <div className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDraft((p) => ({
-                      ...p,
-                      outletTargeting: {
-                        ...p.outletTargeting,
-                        mode: 'all_of_selected_brands',
-                      },
-                    }))
-                  }
-                  className={cn(
-                    'rounded-xl border p-3.5 text-left text-xs transition-colors',
-                    draft.outletTargeting.mode === 'all_of_selected_brands'
-                      ? 'border-primary bg-subtle/70 ring-1 ring-primary'
-                      : 'border-border hover:bg-subtle/40'
-                  )}
-                >
-                  <p className="font-semibold text-foreground">
-                    All outlets of selected brands
-                  </p>
-                  <p className="mt-1 text-muted-foreground">
-                    Applies to all {scopedOutlets.length} outlet(s) unless explicitly excluded below.
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDraft((p) => ({
-                      ...p,
-                      outletTargeting: {
-                        ...p.outletTargeting,
-                        mode: 'selected',
-                      },
-                    }))
-                  }
-                  className={cn(
-                    'rounded-xl border p-3.5 text-left text-xs transition-colors',
-                    draft.outletTargeting.mode === 'selected'
-                      ? 'border-primary bg-subtle/70 ring-1 ring-primary'
-                      : 'border-border hover:bg-subtle/40'
-                  )}
-                >
-                  <p className="font-semibold text-foreground">
-                    Selected outlets only
-                  </p>
-                  <p className="mt-1 text-muted-foreground">
-                    Explicitly pick one or multiple outlets within selected brands.
-                  </p>
-                </button>
+              <div className="rounded-xl border border-primary bg-subtle/70 p-3.5 text-xs ring-1 ring-primary">
+                <p className="font-semibold text-foreground">
+                  Primary Outlet Scope (1 Primary Outlet per Selected Brand)
+                </p>
+                <p className="mt-1 text-muted-foreground">
+                  Applies to the active primary outlet of each selected brand (
+                  {scopedOutlets.length} brand outlet(s)). Exclude an outlet below
+                  if needed.
+                </p>
               </div>
 
-              {draft.outletTargeting.mode === 'selected' ? (
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold text-foreground">
-                    Include Outlets ({draft.outletTargeting.outletIds.length} selected)
-                  </p>
-                  <div className="grid max-h-56 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-                    {scopedOutlets.map((outlet) => {
-                      const checked = draft.outletTargeting.outletIds.includes(
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-foreground">
+                  Outlet Exclusions (Optional —{' '}
+                  {draft.outletTargeting.excludedOutletIds.length} excluded)
+                </p>
+                <div className="grid max-h-56 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                  {scopedOutlets.map((outlet) => {
+                    const excluded =
+                      draft.outletTargeting.excludedOutletIds.includes(
                         outlet.id
                       );
-                      return (
-                        <label
-                          key={outlet.id}
-                          className={cn(
-                            'flex cursor-pointer items-center justify-between gap-2 rounded-lg border p-2.5 text-xs',
-                            checked
-                              ? 'border-primary bg-subtle/60'
-                              : 'border-border hover:bg-subtle/30'
-                          )}
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate font-medium text-foreground">
-                              {outlet.name}
-                            </p>
-                            <p className="font-mono text-[10px] text-muted-foreground">
-                              {outlet.code}
-                              {outlet.city ? ` • ${outlet.city}` : ''}
-                            </p>
-                          </div>
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() =>
-                              setDraft((p) => ({
-                                ...p,
-                                outletTargeting: {
-                                  ...p.outletTargeting,
-                                  outletIds: toggleStringItem(
-                                    p.outletTargeting.outletIds,
-                                    outlet.id
-                                  ),
-                                },
-                              }))
-                            }
-                            className="h-4 w-4 accent-primary"
-                          />
-                        </label>
-                      );
-                    })}
-                  </div>
+                    return (
+                      <label
+                        key={outlet.id}
+                        className={cn(
+                          'flex cursor-pointer items-center justify-between gap-2 rounded-lg border p-2.5 text-xs',
+                          excluded
+                            ? 'border-destructive/50 bg-destructive/5'
+                            : 'border-border hover:bg-subtle/30'
+                        )}
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-foreground">
+                            {outlet.name}
+                          </p>
+                          <p className="font-mono text-[10px] text-muted-foreground">
+                            {outlet.code}
+                            {outlet.city ? ` • ${outlet.city}` : ''}
+                          </p>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={excluded}
+                          onChange={() =>
+                            setDraft((p) => ({
+                              ...p,
+                              outletTargeting: {
+                                mode: 'all_of_selected_brands',
+                                outletIds: [],
+                                excludedOutletIds: toggleStringItem(
+                                  p.outletTargeting.excludedOutletIds,
+                                  outlet.id
+                                ),
+                              },
+                            }))
+                          }
+                          className="h-4 w-4 accent-destructive"
+                        />
+                      </label>
+                    );
+                  })}
                 </div>
-              ) : (
-                <div className="space-y-2">
-                  <p className="text-xs font-semibold text-foreground">
-                    Outlet-Specific Exclusions (Optional —{' '}
-                    {draft.outletTargeting.excludedOutletIds.length} excluded)
-                  </p>
-                  <div className="grid max-h-52 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-                    {scopedOutlets.map((outlet) => {
-                      const excluded =
-                        draft.outletTargeting.excludedOutletIds.includes(
-                          outlet.id
-                        );
-                      return (
-                        <label
-                          key={outlet.id}
-                          className={cn(
-                            'flex cursor-pointer items-center justify-between gap-2 rounded-lg border p-2.5 text-xs',
-                            excluded
-                              ? 'border-destructive/50 bg-destructive/5'
-                              : 'border-border hover:bg-subtle/30'
-                          )}
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate font-medium text-foreground">
-                              {outlet.name}
-                            </p>
-                            <p className="font-mono text-[10px] text-muted-foreground">
-                              {outlet.code}
-                              {outlet.city ? ` • ${outlet.city}` : ''}
-                            </p>
-                          </div>
-                          <input
-                            type="checkbox"
-                            checked={excluded}
-                            onChange={() =>
-                              setDraft((p) => ({
-                                ...p,
-                                outletTargeting: {
-                                  ...p.outletTargeting,
-                                  excludedOutletIds: toggleStringItem(
-                                    p.outletTargeting.excludedOutletIds,
-                                    outlet.id
-                                  ),
-                                },
-                              }))
-                            }
-                            className="h-4 w-4 accent-destructive"
-                          />
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+              </div>
             </div>
           )}
 
@@ -1309,7 +1239,7 @@ export function OfferWizardDialog({
                   <p className="mt-1 text-muted-foreground">
                     Outlets:{' '}
                     {draft.outletTargeting.mode === 'all_of_selected_brands'
-                      ? `All (${scopedOutlets.length}), ${draft.outletTargeting.excludedOutletIds.length} excluded`
+                      ? `Primary (${scopedOutlets.length}), ${draft.outletTargeting.excludedOutletIds.length} excluded`
                       : `${draft.outletTargeting.outletIds.length} specific outlet(s)`}
                   </p>
                   <p className="mt-1 text-muted-foreground">

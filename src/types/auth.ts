@@ -3,23 +3,18 @@ import type { BrandId } from '@/types/brand';
 export type AdminRole =
   | 'super_admin'
   | 'brand_admin'
-  | 'outlet_manager'
-  | 'kitchen_staff'
-  | 'offer_manager';
+  | 'outlet_manager';
 
 export type AdminPermission =
   | 'dashboard:view'
   | 'brands:manage'
-  | 'outlets:manage'
   | 'orders:manage'
   | 'menu:manage'
   | 'availability:manage'
-  | 'inventory:manage'
   | 'offers:manage'
   | 'payments:view'
   | 'customers:view'
   | 'analytics:view'
-  | 'staff:manage'
   | 'settings:manage'
   | 'printer:dispatch'
   | 'auth:manage';

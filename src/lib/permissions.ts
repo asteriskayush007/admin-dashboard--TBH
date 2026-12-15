@@ -12,32 +12,23 @@ export const ROLE_METADATA: Record<
 > = {
   super_admin: {
     label: 'Super Admin',
-    description: 'Full administrative control across TBH, The Bawaal Food, and Crave It.',
+    description:
+      'Full access to all three brands, brand switching, Global Offers, global settings, users, and permissions.',
     defaultBrandScopes: ['tbh', 'bawaal', 'crave-it'],
     defaultOutletScopes: 'all',
   },
   brand_admin: {
     label: 'Brand Admin',
-    description: 'Manages assigned brand catalogs, menus, orders, payments, staff, and analytics.',
-    defaultBrandScopes: ['tbh', 'bawaal'],
+    description:
+      'Manages their assigned brand orders, menu, categories, offers, customers, reports, and primary outlet settings.',
+    defaultBrandScopes: ['tbh'],
     defaultOutletScopes: 'all',
   },
   outlet_manager: {
     label: 'Outlet Manager',
-    description: 'Scoped to assigned outlet orders, inventory, Sold Out, customers, and staff.',
+    description:
+      'Manages assigned brand primary outlet orders, menu availability, sold-out status, and operational workflows.',
     defaultBrandScopes: ['tbh'],
-    defaultOutletScopes: [],
-  },
-  kitchen_staff: {
-    label: 'Kitchen Staff',
-    description: 'Prep status updates, thermal printer reprints, and outlet-scoped Sold Out toggles.',
-    defaultBrandScopes: ['tbh'],
-    defaultOutletScopes: [],
-  },
-  offer_manager: {
-    label: 'Offer Manager',
-    description: 'Independent cross-brand Global Offers & redemption analytics manager.',
-    defaultBrandScopes: ['tbh', 'bawaal', 'crave-it'],
     defaultOutletScopes: 'all',
   },
 };
@@ -46,70 +37,45 @@ export const ROLE_PERMISSIONS: Record<AdminRole, AdminPermission[]> = {
   super_admin: [
     'dashboard:view',
     'brands:manage',
-    'outlets:manage',
     'orders:manage',
     'menu:manage',
     'availability:manage',
-    'inventory:manage',
     'offers:manage',
     'payments:view',
     'customers:view',
     'analytics:view',
-    'staff:manage',
     'settings:manage',
     'printer:dispatch',
     'auth:manage',
   ],
   brand_admin: [
     'dashboard:view',
-    'brands:manage',
-    'outlets:manage',
     'orders:manage',
     'menu:manage',
     'availability:manage',
-    'inventory:manage',
     'offers:manage',
     'payments:view',
     'customers:view',
     'analytics:view',
-    'staff:manage',
     'settings:manage',
     'printer:dispatch',
   ],
   outlet_manager: [
     'dashboard:view',
-    'outlets:manage',
     'orders:manage',
-    'menu:manage',
     'availability:manage',
-    'inventory:manage',
     'customers:view',
-    'staff:manage',
-    'settings:manage',
     'printer:dispatch',
-  ],
-  kitchen_staff: [
-    'dashboard:view',
-    'orders:manage',
-    'availability:manage',
-    'printer:dispatch',
-  ],
-  offer_manager: [
-    'dashboard:view',
-    'offers:manage',
-    'analytics:view',
   ],
 };
 
-/** Maps legacy Phase 1 role aliases into the canonical 5-role Phase 4 matrix. */
+/** Maps legacy role aliases into the canonical 3-role FoodOps Admin matrix. */
 export function normalizeAdminRole(rawRole: string | null | undefined): AdminRole {
   const code = String(rawRole || '').trim().toLowerCase();
   if (code === 'super_admin') return 'super_admin';
-  if (code === 'brand_admin' || code === 'brand_manager') return 'brand_admin';
-  if (code === 'outlet_manager') return 'outlet_manager';
-  if (code === 'kitchen_staff') return 'kitchen_staff';
-  if (code === 'offer_manager' || code === 'marketing_manager') return 'offer_manager';
-  if (code === 'finance_analyst') return 'brand_admin';
+  if (code === 'brand_admin' || code === 'brand_manager' || code === 'finance_analyst') {
+    return 'brand_admin';
+  }
   return 'outlet_manager';
 }
 

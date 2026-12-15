@@ -47,7 +47,6 @@ import {
   useSoldOutHistoryQuery,
 } from '@/hooks/useAdminQueries';
 import { useInventoryMutations } from '@/hooks/useAdminMutations';
-import { useWorkspaceDirectory } from '@/hooks/useWorkspaceDirectory';
 import { isCentralApiConfigured } from '@/lib/apiClient';
 import { MOCK_CATALOG_ITEMS } from '@/services/inventory/mockCatalogAvailability';
 import { useAuthStore } from '@/stores/authStore';
@@ -98,19 +97,9 @@ export function SoldOutPage() {
   const selectedOutletId = useOutletContextStore((s) => s.selectedOutletId);
   const selectedBrandName = useOutletContextStore((s) => s.selectedBrandName);
   const selectedOutletName = useOutletContextStore((s) => s.selectedOutletName);
-  const switchOutlet = useOutletContextStore((s) => s.switchOutlet);
 
   const isLiveServer = isCentralApiConfigured() && !isMock;
   const isLiveBackend = isLiveServer && Boolean(selectedOutletId);
-
-  const { outlets: directoryOutlets } = useWorkspaceDirectory();
-  const brandOutlets = useMemo(
-    () =>
-      directoryOutlets.filter(
-        (entry) => entry.brand.id === selectedBrandId && entry.hasAccess
-      ),
-    [directoryOutlets, selectedBrandId]
-  );
 
   const {
     data: liveCategories = [],
@@ -163,18 +152,6 @@ export function SoldOutPage() {
     setCategoryFilter('all');
     setStockFilter('all');
   }, [selectedBrandId, selectedOutletId]);
-
-  useEffect(() => {
-    if (isLiveServer && !selectedOutletId && brandOutlets.length > 0) {
-      const first = brandOutlets[0];
-      switchOutlet({
-        brandId: first.brand.id,
-        brandName: first.brand.name,
-        outletId: first.outlet.id,
-        outletName: first.outlet.name,
-      });
-    }
-  }, [isLiveServer, selectedOutletId, brandOutlets, switchOutlet]);
 
   const toggleSort = (field: 'name' | 'availability') => {
     if (sortBy === field) {
@@ -429,38 +406,11 @@ export function SoldOutPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {selectedBrandId && <BrandBadge brandId={selectedBrandId} />}
-            {isLiveServer && (
-              <div className="flex items-center gap-1.5">
-                <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
-                <Select
-                  value={selectedOutletId ?? ''}
-                  onChange={(e) => {
-                    const nextId = e.target.value;
-                    const match = brandOutlets.find((o) => o.outlet.id === nextId);
-                    if (match) {
-                      switchOutlet({
-                        brandId: match.brand.id,
-                        brandName: match.brand.name,
-                        outletId: match.outlet.id,
-                        outletName: match.outlet.name,
-                      });
-                    }
-                  }}
-                  aria-label="Select outlet for Sold Out management"
-                  className="h-8 w-52 text-xs"
-                >
-                  <option value="">
-                    {brandOutlets.length > 0
-                      ? 'Select an outlet...'
-                      : 'No outlets created yet'}
-                  </option>
-                  {brandOutlets.map((entry) => (
-                    <option key={entry.outlet.id} value={entry.outlet.id}>
-                      {entry.outlet.name} ({entry.outlet.code})
-                    </option>
-                  ))}
-                </Select>
-              </div>
+            {selectedOutletName && (
+              <Badge variant="outline" className="gap-1.5">
+                <Building2 className="h-3 w-3" />
+                {selectedOutletName}
+              </Badge>
             )}
             <Badge variant="outline" className="font-mono">
               {scopeKey}
@@ -493,10 +443,8 @@ export function SoldOutPage() {
 
       {isLiveServer && !selectedOutletId && !activeError && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-muted-foreground">
-          Showing all menu dishes for{' '}
-          <span className="font-semibold text-foreground">{selectedBrandName}</span>. Select a
-          specific outlet from the dropdown above (or header Outlet Switcher) to toggle per-outlet
-          Sold Out status.
+          Resolving primary outlet for{' '}
+          <span className="font-semibold text-foreground">{selectedBrandName}</span>...
         </div>
       )}
 

@@ -10,7 +10,6 @@ import {
   Lock,
   LogOut,
   Menu,
-  Palette,
   ShieldAlert,
   ShieldCheck,
   Store,
@@ -30,6 +29,7 @@ import { PwaInstallButton } from '@/components/common/PwaStatusBar';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { useWorkspaceDirectory } from '@/hooks/useWorkspaceDirectory';
 import { hasPermissions, ROLE_METADATA } from '@/lib/permissions';
+import { getPrimaryOutletForBrand } from '@/lib/primaryOutlet';
 import { MOCK_CATALOG_ITEMS } from '@/services/inventory/mockCatalogAvailability';
 import { useAuthStore } from '@/stores/authStore';
 import { useMockOrdersStore } from '@/stores/mockOrdersStore';
@@ -48,8 +48,8 @@ export function Topbar() {
   const selectedBrandId = useOutletContextStore((s) => s.selectedBrandId);
   const selectedOutletId = useOutletContextStore((s) => s.selectedOutletId);
   const selectedOutletName = useOutletContextStore((s) => s.selectedOutletName);
+  const selectOutlet = useOutletContextStore((s) => s.selectOutlet);
   const switchBrand = useOutletContextStore((s) => s.switchBrand);
-  const switchOutlet = useOutletContextStore((s) => s.switchOutlet);
 
   const { brands, outlets } = useWorkspaceDirectory();
   const orders = useMockOrdersStore((s) => s.orders);
@@ -67,11 +67,6 @@ export function Topbar() {
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase())
       .join('') || 'OP';
-
-  const currentBrandOutlets = useMemo(() => {
-    if (!selectedBrandId) return outlets.filter((o) => o.hasAccess);
-    return outlets.filter((o) => o.outlet.brandId === selectedBrandId);
-  }, [outlets, selectedBrandId]);
 
   const mockNotifications = useMemo(() => {
     const items: Array<{ id: string; title: string; detail: string; path: string }> = [];
@@ -125,7 +120,7 @@ export function Topbar() {
 
   return (
     <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-2.5 border-b border-border bg-card/90 px-4 py-2.5 backdrop-blur sm:px-6">
-      {/* Left: Mobile Trigger + Brand Switcher + Outlet Switcher */}
+      {/* Left: Mobile Trigger + Brand Switcher + Primary Outlet */}
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <Button
           type="button"
@@ -162,7 +157,20 @@ export function Topbar() {
                   key={summary.brand.id}
                   disabled={!summary.hasAccess}
                   onClick={() => {
-                    switchBrand(summary.brand.id, summary.brand.name);
+                    const primaryOutlet = getPrimaryOutletForBrand(
+                      outlets,
+                      summary.brand.id
+                    );
+                    if (primaryOutlet) {
+                      selectOutlet({
+                        brandId: summary.brand.id,
+                        brandName: summary.brand.name,
+                        outletId: primaryOutlet.outlet.id,
+                        outletName: primaryOutlet.outlet.name,
+                      });
+                    } else {
+                      switchBrand(summary.brand.id, summary.brand.name);
+                    }
                     setNotificationsCleared(false);
                     toast.success('Brand Workspace Switched', summary.brand.name);
                   }}
@@ -182,64 +190,21 @@ export function Topbar() {
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => navigate('/select-workspace')}>
               <ArrowLeftRight className="h-3.5 w-3.5 text-muted-foreground" />
-              All Brands & Outlets
+              All Brands
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Outlet Switcher */}
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            className="inline-flex h-9 max-w-[230px] items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-[290px]"
-            aria-label="Switch active outlet"
-          >
-            <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <span className="truncate">
-              {selectedOutletName ?? 'Brand Workspace'}
-            </span>
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent align="left" className="w-72">
-            <DropdownMenuLabel>Outlet Switcher</DropdownMenuLabel>
-            {currentBrandOutlets.map((item) => {
-              const isCurrent = selectedOutletId === item.outlet.id;
-              return (
-                <DropdownMenuItem
-                  key={item.outlet.id}
-                  disabled={!item.hasAccess}
-                  onClick={() => {
-                    switchOutlet({
-                      brandId: item.brand.id,
-                      brandName: item.brand.name,
-                      outletId: item.outlet.id,
-                      outletName: item.outlet.name,
-                    });
-                    setNotificationsCleared(false);
-                    toast.success('Switched Outlet', item.outlet.name);
-                  }}
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{item.outlet.name}</p>
-                    <p className="font-mono text-[10px] text-muted-foreground">
-                      {item.outlet.id}
-                    </p>
-                  </div>
-                  {!item.hasAccess ? (
-                    <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                  ) : isCurrent ? (
-                    <Check className="h-3.5 w-3.5 shrink-0 text-primary" />
-                  ) : null}
-                </DropdownMenuItem>
-              );
-            })}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => navigate('/select-workspace')}>
-              <ArrowLeftRight className="h-3.5 w-3.5 text-muted-foreground" />
-              Open Workspace Picker
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {/* Primary Outlet Identity */}
+        <div
+          className="inline-flex h-9 max-w-[230px] items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-foreground shadow-sm sm:max-w-[290px]"
+          title={selectedOutletName ?? 'Primary Outlet'}
+        >
+          <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <span className="truncate">
+            {selectedOutletName ?? 'Primary Outlet'}
+          </span>
+        </div>
       </div>
 
       {/* Right: Independent Global Offers + Notifications + Theme + Admin Profile */}
@@ -328,11 +293,7 @@ export function Topbar() {
             </DropdownMenuLabel>
             <DropdownMenuItem onClick={() => navigate('/select-workspace')}>
               <ArrowLeftRight className="h-3.5 w-3.5 text-muted-foreground" />
-              Switch Brand / Outlet
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate('/design-system')}>
-              <Palette className="h-3.5 w-3.5 text-muted-foreground" />
-              Design System & Tokens
+              Switch Brand
             </DropdownMenuItem>
             {user?.permissions.includes('auth:manage') && (
               <DropdownMenuItem onClick={() => navigate('/auth')}>

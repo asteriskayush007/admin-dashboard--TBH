@@ -200,7 +200,7 @@ export function DashboardOverviewPage() {
               <ArrowLeftRight className="h-3.5 w-3.5" />
               Switch Brand
             </Button>
-            {hasPermissions(user, ['menu:manage']) && (
+            {hasPermissions(user, ['availability:manage']) && (
               <Button
                 type="button"
                 variant="outline"
@@ -238,8 +238,8 @@ export function DashboardOverviewPage() {
                 {activeOutletMeta.outlet.zone}, {activeOutletMeta.outlet.city}
               </Badge>
             )}
-            <Badge variant="info" dot>
-              Mock Data Only
+            <Badge variant={isLiveBackend ? 'success' : 'info'} dot>
+              {isLiveBackend ? 'Central Backend Live' : 'Mock Preview Only'}
             </Badge>
           </div>
           {hasPermissions(user, ['offers:manage']) && (
@@ -380,7 +380,7 @@ export function DashboardOverviewPage() {
                 <ClipboardList className="h-4 w-4 text-muted-foreground" />
               </Button>
             )}
-            {hasPermissions(user, ['menu:manage']) && (
+            {hasPermissions(user, ['availability:manage']) && (
               <Button
                 type="button"
                 variant="outline"

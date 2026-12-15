@@ -46,7 +46,7 @@ export function ReorderPage() {
               <EmptyState
                 icon={RefreshCw}
                 title="No pending reorder requests"
-                description="Trigger stock reorders directly from low-stock warnings inside Inventory Management."
+                description="Replenishment requests for this primary outlet appear here when created."
               />
             </div>
           ) : (

@@ -28,16 +28,12 @@ export function useBackendModuleSnapshot(moduleTitle: string) {
           return adminBackend.fetchProducts(b);
         case 'Categories':
           return adminBackend.fetchCategories(b);
-        case 'Inventory Management':
-          return outletId ? adminBackend.fetchInventory(outletId) : null;
         case 'Reorder Management':
           return outletId ? adminBackend.fetchReorders(outletId) : null;
         case 'Payment Overview':
           return adminBackend.fetchPaymentOverview(b);
         case 'Customer Management':
           return adminBackend.fetchCustomers(b);
-        case 'Staff Management':
-          return adminBackend.fetchStaff(b);
         case 'Outlet Settings':
           return adminBackend.fetchAuditLogs(b);
         default:

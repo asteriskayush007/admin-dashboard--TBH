@@ -2,19 +2,16 @@ import {
   Activity,
   Ban,
   BarChart3,
-  Boxes,
   ClipboardList,
   CreditCard,
   FolderTree,
   LayoutDashboard,
-  Palette,
   RefreshCw,
   Settings,
   ShieldCheck,
   Tag,
   Users,
   UtensilsCrossed,
-  UserCog,
 } from 'lucide-react';
 import type { NavGroup } from '@/types/navigation';
 
@@ -51,13 +48,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         requiredPermission: 'menu:manage',
       },
       {
-        id: 'inventory',
-        label: 'Inventory Management',
-        path: '/inventory',
-        icon: Boxes,
-        requiredPermission: 'inventory:manage',
-      },
-      {
         id: 'sold-out',
         label: 'Sold Out Management',
         path: '/sold-out',
@@ -69,7 +59,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         label: 'Reorder Management',
         path: '/reorder',
         icon: RefreshCw,
-        requiredPermission: 'inventory:manage',
+        requiredPermission: 'availability:manage',
       },
       {
         id: 'payments',
@@ -91,13 +81,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         path: '/analytics',
         icon: BarChart3,
         requiredPermission: 'analytics:view',
-      },
-      {
-        id: 'staff',
-        label: 'Staff Management',
-        path: '/staff',
-        icon: UserCog,
-        requiredPermission: 'staff:manage',
       },
       {
         id: 'settings',
@@ -122,7 +105,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Access & UI',
+    label: 'Access & System',
     items: [
       {
         id: 'auth',
@@ -137,12 +120,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         path: '/integration-status',
         icon: Activity,
         badge: 'Demo',
-      },
-      {
-        id: 'design-system',
-        label: 'Design System',
-        path: '/design-system',
-        icon: Palette,
       },
     ],
   },

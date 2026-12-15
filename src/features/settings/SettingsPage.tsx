@@ -1,19 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, Settings } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { BrandBadge } from '@/components/common/BrandBadge';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -25,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useCreateOutletMutation, useOutletSettingsMutation } from '@/hooks/useAdminMutations';
+import { useOutletSettingsMutation } from '@/hooks/useAdminMutations';
 import { useAuditLogsQuery } from '@/hooks/useAdminQueries';
 import { apiClient, isCentralApiConfigured } from '@/lib/apiClient';
 import { outletSettingsFormSchema } from '@/schemas/adminSchemas';
@@ -48,10 +40,8 @@ interface BackendOutletRow {
 export function SettingsPage() {
   const isMock = useAuthStore((s) => s.session?.isMockPreview ?? true);
   const selectedBrandId = useOutletContextStore((s) => s.selectedBrandId);
-  const selectedBrandName = useOutletContextStore((s) => s.selectedBrandName);
   const selectedOutletId = useOutletContextStore((s) => s.selectedOutletId);
   const selectedOutletName = useOutletContextStore((s) => s.selectedOutletName);
-  const selectOutlet = useOutletContextStore((s) => s.selectOutlet);
 
   const [operationalStatus, setOperationalStatus] = useState<'open' | 'paused' | 'maintenance' | 'closed'>('open');
   const [supportsTakeaway, setSupportsTakeaway] = useState(true);
@@ -60,15 +50,6 @@ export function SettingsPage() {
   const [freeDeliveryAboveRupees, setFreeDeliveryAboveRupees] = useState('499');
   const [deliveryRadiusKm, setDeliveryRadiusKm] = useState('6');
   const [formError, setFormError] = useState<string | null>(null);
-
-  const [createOutletOpen, setCreateOutletOpen] = useState(false);
-  const [newCode, setNewCode] = useState('');
-  const [newName, setNewName] = useState('');
-  const [newZone, setNewZone] = useState('');
-  const [newCity, setNewCity] = useState('Lucknow');
-  const [newPincode, setNewPincode] = useState('226012');
-  const [newAddress, setNewAddress] = useState('');
-  const [outletFormError, setOutletFormError] = useState<string | null>(null);
 
   const isLiveServer = isCentralApiConfigured() && !isMock;
 
@@ -97,7 +78,6 @@ export function SettingsPage() {
   }, [brandOutlets, selectedOutletId]);
 
   const saveSettings = useOutletSettingsMutation(selectedOutletId);
-  const createOutlet = useCreateOutletMutation(selectedBrandId);
   const { data: auditLogs = [] } = useAuditLogsQuery(null);
 
   const handleSave = async (e: FormEvent) => {
@@ -129,60 +109,12 @@ export function SettingsPage() {
     });
   };
 
-  const handleCreateOutlet = async (e: FormEvent) => {
-    e.preventDefault();
-    const cleanCode = newCode.trim().toUpperCase().replace(/[^A-Z0-9-]+/g, '-');
-    if (cleanCode.length < 3 || newName.trim().length < 2) {
-      setOutletFormError('Enter a valid outlet code (e.g. TBH-GOMTI-02) and outlet name.');
-      return;
-    }
-    setOutletFormError(null);
-    const created = (await createOutlet.mutateAsync({
-      code: cleanCode,
-      name: newName.trim(),
-      zone: newZone.trim(),
-      city: newCity.trim() || 'Lucknow',
-      pincode: newPincode.trim() || '226012',
-      addressLine: newAddress.trim(),
-    })) as BackendOutletRow;
-
-    if (created?.id && selectedBrandId && selectedBrandName) {
-      selectOutlet({
-        brandId: selectedBrandId,
-        brandName: selectedBrandName,
-        outletId: created.id,
-        outletName: created.name,
-      });
-    }
-    setCreateOutletOpen(false);
-    setNewCode('');
-    setNewName('');
-    setNewZone('');
-    setNewAddress('');
-  };
-
   return (
     <div className="space-y-6">
       <PageHeader
         title="Outlet Settings"
         description={`Operational controls, delivery radius, fees, and admin audit trail for ${selectedOutletName ?? 'active outlet'}.`}
-        actions={
-          <div className="flex items-center gap-2">
-            {selectedBrandId && <BrandBadge brandId={selectedBrandId} />}
-            <Button
-              type="button"
-              size="sm"
-              disabled={!isLiveServer || !selectedBrandId}
-              onClick={() => {
-                setOutletFormError(null);
-                setCreateOutletOpen(true);
-              }}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add Outlet
-            </Button>
-          </div>
-        }
+        actions={selectedBrandId ? <BrandBadge brandId={selectedBrandId} /> : undefined}
       />
 
       <Card>
@@ -307,78 +239,6 @@ export function SettingsPage() {
           )}
         </CardContent>
       </Card>
-
-      <Dialog open={createOutletOpen} onOpenChange={setCreateOutletOpen}>
-        <DialogContent onClose={() => setCreateOutletOpen(false)}>
-          <DialogHeader>
-            <DialogTitle>Add Outlet for {selectedBrandName ?? 'Brand'}</DialogTitle>
-            <DialogDescription>
-              Each outlet maintains independent Sold Out availability, inventory, and order routing.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={(e) => void handleCreateOutlet(e)} className="mt-4 space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField label="Outlet Code" htmlFor="new-outlet-code" required>
-                <Input
-                  id="new-outlet-code"
-                  value={newCode}
-                  onChange={(e) => setNewCode(e.target.value.toUpperCase())}
-                  placeholder="TBH-GOMTI-02"
-                />
-              </FormField>
-              <FormField label="Outlet Name" htmlFor="new-outlet-name" required>
-                <Input
-                  id="new-outlet-name"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="The Biryani Heritage — Gomti Nagar"
-                />
-              </FormField>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <FormField label="Zone / Area" htmlFor="new-outlet-zone">
-                <Input
-                  id="new-outlet-zone"
-                  value={newZone}
-                  onChange={(e) => setNewZone(e.target.value)}
-                  placeholder="Gomti Nagar"
-                />
-              </FormField>
-              <FormField label="City" htmlFor="new-outlet-city">
-                <Input
-                  id="new-outlet-city"
-                  value={newCity}
-                  onChange={(e) => setNewCity(e.target.value)}
-                />
-              </FormField>
-              <FormField label="Pincode" htmlFor="new-outlet-pin">
-                <Input
-                  id="new-outlet-pin"
-                  value={newPincode}
-                  onChange={(e) => setNewPincode(e.target.value)}
-                />
-              </FormField>
-            </div>
-            <FormField label="Address Line" htmlFor="new-outlet-addr">
-              <Input
-                id="new-outlet-addr"
-                value={newAddress}
-                onChange={(e) => setNewAddress(e.target.value)}
-                placeholder="Shop / Street address..."
-              />
-            </FormField>
-            {outletFormError && <p className="text-xs text-destructive">{outletFormError}</p>}
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setCreateOutletOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" loading={createOutlet.isPending}>
-                Create Outlet
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

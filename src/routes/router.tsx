@@ -43,11 +43,6 @@ const BrandsOverviewPage = lazy(() =>
     default: m.BrandsOverviewPage,
   }))
 );
-const OutletsOverviewPage = lazy(() =>
-  import('@/features/outlets/OutletsOverviewPage').then((m) => ({
-    default: m.OutletsOverviewPage,
-  }))
-);
 const OrdersPage = lazy(() =>
   import('@/features/orders/OrdersPage').then((m) => ({
     default: m.OrdersPage,
@@ -59,11 +54,6 @@ const MenuPage = lazy(() =>
 const CategoriesPage = lazy(() =>
   import('@/features/categories/CategoriesPage').then((m) => ({
     default: m.CategoriesPage,
-  }))
-);
-const InventoryPage = lazy(() =>
-  import('@/features/inventory/InventoryPage').then((m) => ({
-    default: m.InventoryPage,
   }))
 );
 const SoldOutPage = lazy(() =>
@@ -96,9 +86,6 @@ const AnalyticsPage = lazy(() =>
     default: m.AnalyticsPage,
   }))
 );
-const StaffPage = lazy(() =>
-  import('@/features/staff/StaffPage').then((m) => ({ default: m.StaffPage }))
-);
 const SettingsPage = lazy(() =>
   import('@/features/settings/SettingsPage').then((m) => ({
     default: m.SettingsPage,
@@ -112,11 +99,6 @@ const AuthAccessPage = lazy(() =>
 const IntegrationStatusPage = lazy(() =>
   import('@/features/integration/IntegrationStatusPage').then((m) => ({
     default: m.IntegrationStatusPage,
-  }))
-);
-const DesignSystemPage = lazy(() =>
-  import('@/features/design-system/DesignSystemPage').then((m) => ({
-    default: m.DesignSystemPage,
   }))
 );
 
@@ -229,16 +211,6 @@ export const router = createBrowserRouter([
                 ),
               },
               {
-                path: 'inventory',
-                element: (
-                  <PermissionRoute requiredPermissions={['inventory:manage']}>
-                    <LazyRoute>
-                      <InventoryPage />
-                    </LazyRoute>
-                  </PermissionRoute>
-                ),
-              },
-              {
                 path: 'sold-out',
                 element: (
                   <PermissionRoute requiredPermissions={['availability:manage']}>
@@ -251,7 +223,7 @@ export const router = createBrowserRouter([
               {
                 path: 'reorder',
                 element: (
-                  <PermissionRoute requiredPermissions={['inventory:manage']}>
+                  <PermissionRoute requiredPermissions={['availability:manage']}>
                     <LazyRoute>
                       <ReorderPage />
                     </LazyRoute>
@@ -284,16 +256,6 @@ export const router = createBrowserRouter([
                   <PermissionRoute requiredPermissions={['analytics:view']}>
                     <LazyRoute>
                       <AnalyticsPage />
-                    </LazyRoute>
-                  </PermissionRoute>
-                ),
-              },
-              {
-                path: 'staff',
-                element: (
-                  <PermissionRoute requiredPermissions={['staff:manage']}>
-                    <LazyRoute>
-                      <StaffPage />
                     </LazyRoute>
                   </PermissionRoute>
                 ),
@@ -334,16 +296,6 @@ export const router = createBrowserRouter([
             ),
           },
           {
-            path: 'outlets',
-            element: (
-              <PermissionRoute requiredPermissions={['outlets:manage']}>
-                <LazyRoute>
-                  <OutletsOverviewPage />
-                </LazyRoute>
-              </PermissionRoute>
-            ),
-          },
-          {
             path: 'auth',
             element: (
               <PermissionRoute requiredPermissions={['auth:manage']}>
@@ -358,14 +310,6 @@ export const router = createBrowserRouter([
             element: (
               <LazyRoute>
                 <IntegrationStatusPage />
-              </LazyRoute>
-            ),
-          },
-          {
-            path: 'design-system',
-            element: (
-              <LazyRoute>
-                <DesignSystemPage />
               </LazyRoute>
             ),
           },

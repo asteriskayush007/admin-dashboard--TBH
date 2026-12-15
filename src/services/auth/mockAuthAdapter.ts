@@ -33,8 +33,6 @@ function delay(ms: number): Promise<void> {
 function deriveRoleFromEmail(email: string, overrideRole?: AdminRole): AdminRole {
   if (overrideRole) return overrideRole;
   const localPart = email.split('@')[0]?.toLowerCase() ?? '';
-  if (localPart.includes('kitchen')) return 'kitchen_staff';
-  if (localPart.includes('offer')) return 'offer_manager';
   if (localPart.includes('outlet')) return 'outlet_manager';
   if (localPart.includes('brand')) return 'brand_admin';
   return 'super_admin';

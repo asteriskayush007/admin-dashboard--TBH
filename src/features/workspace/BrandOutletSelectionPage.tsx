@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -20,7 +19,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Select } from '@/components/ui/select';
 import { useWorkspaceDirectory } from '@/hooks/useWorkspaceDirectory';
 import { BRAND_LIST } from '@/lib/brands';
 import {
@@ -28,6 +26,7 @@ import {
   hasPermissions,
   ROLE_METADATA,
 } from '@/lib/permissions';
+import { getPrimaryOutletForBrand } from '@/lib/primaryOutlet';
 import { cn } from '@/lib/cn';
 import { useAuthStore } from '@/stores/authStore';
 import { useBrandContextStore } from '@/stores/brandContextStore';
@@ -47,7 +46,6 @@ export function BrandOutletSelectionPage() {
   const user = session?.user;
 
   const { outlets } = useWorkspaceDirectory();
-  const [chosenOutlets, setChosenOutlets] = useState<Partial<Record<BrandId, string>>>({});
 
   const selectedBrandId = useOutletContextStore((s) => s.selectedBrandId);
   const switchBrand = useOutletContextStore((s) => s.switchBrand);
@@ -58,19 +56,14 @@ export function BrandOutletSelectionPage() {
 
   const handleOpenBrandDashboard = (brand: BrandDefinition) => {
     if (!canAccessBrand(user, brand.id)) return;
-    const realBrandOutlets = outlets.filter(
-      (entry) => entry.outlet.brandId === brand.id && entry.hasAccess && !entry.outlet.isMockData
-    );
-    const chosenId = chosenOutlets[brand.id];
-    const targetOutlet =
-      realBrandOutlets.find((o) => o.outlet.id === chosenId) ?? realBrandOutlets[0];
+    const primaryOutlet = getPrimaryOutletForBrand(outlets, brand.id);
 
-    if (targetOutlet) {
+    if (primaryOutlet) {
       selectOutlet({
         brandId: brand.id,
         brandName: brand.name,
-        outletId: targetOutlet.outlet.id,
-        outletName: targetOutlet.outlet.name,
+        outletId: primaryOutlet.outlet.id,
+        outletName: primaryOutlet.outlet.name,
       });
     } else {
       switchBrand(brand.id, brand.name);
@@ -173,42 +166,6 @@ export function BrandOutletSelectionPage() {
                     {brand.cuisineFocus}
                   </p>
 
-                  {(() => {
-                    const realBrandOutlets = outlets.filter(
-                      (entry) =>
-                        entry.outlet.brandId === brand.id &&
-                        entry.hasAccess &&
-                        !entry.outlet.isMockData
-                    );
-                    if (!permitted || realBrandOutlets.length <= 1) return null;
-                    return (
-                      <div className="space-y-1">
-                        <label
-                          htmlFor={`outlet-pick-${brand.id}`}
-                          className="text-[11px] font-medium text-muted-foreground"
-                        >
-                          Select Active Outlet
-                        </label>
-                        <Select
-                          id={`outlet-pick-${brand.id}`}
-                          value={chosenOutlets[brand.id] ?? realBrandOutlets[0]?.outlet.id ?? ''}
-                          onChange={(e) =>
-                            setChosenOutlets((prev) => ({
-                              ...prev,
-                              [brand.id]: e.target.value,
-                            }))
-                          }
-                        >
-                          {realBrandOutlets.map((entry) => (
-                            <option key={entry.outlet.id} value={entry.outlet.id}>
-                              {entry.outlet.name}
-                            </option>
-                          ))}
-                        </Select>
-                      </div>
-                    );
-                  })()}
-
                   {permitted ? (
                     <Button
                       type="button"
@@ -259,7 +216,7 @@ export function BrandOutletSelectionPage() {
                 <p className="max-w-2xl text-sm text-muted-foreground">
                   Manage cross-brand promotions and loyalty campaigns
                   independently without selecting a brand dashboard. Supports
-                  targeting specific brands and future audited outlets.
+                  targeting specific brands across the ecosystem.
                 </p>
               </div>
 
