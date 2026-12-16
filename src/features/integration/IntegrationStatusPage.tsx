@@ -90,6 +90,8 @@ interface TwilioMessagingStatus {
   messagingServiceSidMasked: string | null;
   fromNumberConfigured: boolean;
   fromNumberMasked: string | null;
+  trialMode?: boolean;
+  verifiedRecipientsCount?: number;
   supportedEvents: string[];
   lastTestResult: TwilioTestResult | null;
   lastSentSummary: {
@@ -556,22 +558,29 @@ export function IntegrationStatusPage() {
                 Server-side SMS & order lifecycle notifications configured in central Express environment variables (secrets never exposed to client).
               </CardDescription>
             </div>
-            <Badge
-              variant={
-                twilioStatus?.configured
-                  ? 'success'
+            <div className="flex flex-wrap items-center gap-2">
+              {twilioStatus?.trialMode && (
+                <Badge variant="warning" dot>
+                  Trial Mode
+                </Badge>
+              )}
+              <Badge
+                variant={
+                  twilioStatus?.configured
+                    ? 'success'
+                    : twilioStatus
+                    ? 'destructive'
+                    : 'warning'
+                }
+                dot
+              >
+                {twilioStatus?.configured
+                  ? 'Configured · Ready'
                   : twilioStatus
-                  ? 'destructive'
-                  : 'warning'
-              }
-              dot
-            >
-              {twilioStatus?.configured
-                ? 'Configured · Ready'
-                : twilioStatus
-                ? 'Action Required'
-                : 'Awaiting Backend'}
-            </Badge>
+                  ? 'Action Required'
+                  : 'Awaiting Backend'}
+              </Badge>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -609,6 +618,11 @@ export function IntegrationStatusPage() {
               <p className="font-mono text-[11px] text-muted-foreground">
                 From: {twilioStatus?.fromNumberMasked ?? 'Not configured'}
               </p>
+              {twilioStatus?.trialMode && (
+                <p className="text-[11px] text-muted-foreground">
+                  Verified recipients: {twilioStatus.verifiedRecipientsCount ?? 0}
+                </p>
+              )}
             </div>
 
             <div className="rounded-lg border border-border bg-subtle/40 p-3 text-xs space-y-1">
